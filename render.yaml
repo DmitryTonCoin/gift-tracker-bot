@@ -1,0 +1,15 @@
+services:
+  # Веб-сервис, который будет запускать бота
+  - type: web
+    name: telegram-gift-tracker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /health
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false # Это значит, что токен мы введем сами в панели Render
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///gifts.db
+      - key: MINI_APP_URL
+        value: https://telegram-gift-tracker.onrender.com # Этот адрес мы позже заменим на настоящий
