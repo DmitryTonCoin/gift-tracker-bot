@@ -2,8 +2,10 @@ import os
 import logging
 import asyncio
 from threading import Thread
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 import uvicorn
 
 # Импортируем функции запуска бота из твоих папок
@@ -15,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 # Создаем FastAPI приложение
 app = FastAPI()
+LANDING_PATH = Path(__file__).parent / "backend" / "templates" / "index.html"
 
 # Простой эндпоинт для проверки здоровья
 @app.get("/health")
@@ -23,7 +26,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "Bot is running"}
+    return FileResponse(LANDING_PATH)
 
 # Функция для запуска бота в отдельном потоке
 def run_bot():

@@ -1,853 +1,966 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Gift Tracker</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18110d">
+  <meta name="description" content="AERØ — кофейная лаборатория точного вкуса. Спешелти кофе, своя обжарка и уют будущего.">
+  <title>AERØ — кофейная лаборатория</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #18110d;
+      --coffee: #41281c;
+      --cream: #f3e8d4;
+      --paper: #fbf6ec;
+      --milk: #fffaf1;
+      --caramel: #d79052;
+      --acid: #e8ff86;
+      --line: rgba(65, 40, 28, .18);
+      --display: "Unbounded", sans-serif;
+      --body: "Manrope", sans-serif;
+    }
 
-    <!-- Tailwind CSS через CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      overflow-x: hidden;
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      content: "";
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-family: var(--display);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 25px; height: 1px; content: ""; background: currentColor; }
+    .arrow { transition: transform .25s ease; }
+    a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 
-    <!-- Chart.js для графиков -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    header {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 10;
+      color: var(--cream);
+    }
+    nav {
+      height: 94px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+    }
+    .logo {
+      font-family: var(--display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+    .logo span { color: var(--acid); }
+    .nav-links { display: flex; gap: 40px; font-size: 13px; }
+    .nav-links a { position: relative; }
+    .nav-links a::after {
+      position: absolute;
+      right: 0;
+      bottom: -7px;
+      left: 0;
+      height: 1px;
+      content: "";
+      background: var(--acid);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .25s ease;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .nav-action { display: flex; justify-content: flex-end; align-items: center; gap: 24px; }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .status i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 0 5px rgba(232,255,134,.12);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(232,255,134,0); } }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+    }
 
-    <!-- Telegram Web App SDK — обязательно для Mini App -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    .hero {
+      position: relative;
+      min-height: 780px;
+      height: 100svh;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 72% 46%, rgba(183,108,59,.25), transparent 28%),
+        linear-gradient(115deg, #160f0c 0%, #24150f 56%, #100b09 100%);
+      overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+      background-size: 82px 82px;
+      mask-image: linear-gradient(to right, #000, transparent 70%);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 56% 44%;
+      align-items: center;
+      padding-top: 100px;
+    }
+    .hero-copy { position: relative; z-index: 3; }
+    .hero-copy .eyebrow { color: var(--acid); }
+    h1 {
+      max-width: 870px;
+      margin: 28px 0 26px;
+      font-family: var(--display);
+      font-size: clamp(58px, 7.25vw, 112px);
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: -.065em;
+      text-transform: uppercase;
+    }
+    h1 em { color: var(--caramel); font-style: normal; }
+    .hero-bottom { display: flex; align-items: center; gap: 40px; }
+    .hero-text { max-width: 390px; margin: 0; color: rgba(243,232,212,.68); font-size: 15px; line-height: 1.75; }
+    .round-button {
+      width: 118px;
+      height: 118px;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 50%;
+      background: var(--acid);
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .round-button:hover { transform: rotate(-7deg) scale(1.05); box-shadow: 0 12px 50px rgba(232,255,134,.16); }
+    .hero-visual { position: relative; height: 620px; }
+    .orbit {
+      position: absolute;
+      top: 50%;
+      left: 53%;
+      width: 510px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(243,232,212,.19);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .orbit::before, .orbit::after {
+      position: absolute;
+      border: 1px solid rgba(243,232,212,.1);
+      border-radius: inherit;
+      content: "";
+    }
+    .orbit::before { inset: 45px; }
+    .orbit::after { inset: 102px; }
+    .orbit-dot {
+      position: absolute;
+      top: 45px;
+      left: 76px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 20px var(--acid);
+    }
+    .cup {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      width: 310px;
+      height: 350px;
+      transform: translate(-50%, -50%) rotate(-8deg);
+      filter: drop-shadow(35px 45px 34px rgba(0,0,0,.4));
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      50% { transform: translate(-50%, calc(-50% - 14px)) rotate(-5deg); }
+    }
+    .cup-rim {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      width: 278px;
+      height: 92px;
+      border: 9px solid #e2c7a4;
+      border-radius: 50%;
+      background: #3a2116;
+      box-shadow: inset 0 0 0 7px #f6e8d2, inset 0 12px 20px #130b08;
+      z-index: 2;
+    }
+    .cup-rim::before {
+      position: absolute;
+      inset: 13px 18px;
+      border-radius: 50%;
+      content: "";
+      background:
+        radial-gradient(ellipse at 32% 35%, rgba(255,255,255,.25) 0 2%, transparent 3%),
+        radial-gradient(ellipse at 60% 45%, #9a5c37, #4c291b 48%, #21110b 76%);
+    }
+    .cup-body {
+      position: absolute;
+      top: 53px;
+      left: 31px;
+      width: 246px;
+      height: 268px;
+      border-radius: 25px 25px 91px 91px / 110px 110px 55px 55px;
+      background: linear-gradient(100deg, #b98c63, #f0d5af 41%, #d0aa80 70%, #8d6043);
+      overflow: hidden;
+    }
+    .cup-body::before {
+      position: absolute;
+      inset: 28px -50px auto;
+      height: 150px;
+      border-top: 1px solid rgba(65,40,28,.22);
+      border-bottom: 1px solid rgba(65,40,28,.13);
+      content: "";
+      transform: rotate(-9deg);
+    }
+    .cup-mark {
+      position: absolute;
+      top: 145px;
+      left: 50%;
+      color: #442a1d;
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      transform: translateX(-50%);
+    }
+    .cup-handle {
+      position: absolute;
+      top: 116px;
+      right: -29px;
+      width: 94px;
+      height: 111px;
+      border: 19px solid #c99e74;
+      border-left-width: 12px;
+      border-radius: 20px 60px 60px 20px;
+      transform: rotate(4deg);
+    }
+    .visual-tag {
+      position: absolute;
+      right: -10px;
+      bottom: 98px;
+      width: 155px;
+      padding: 15px 17px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(31,19,14,.72);
+      backdrop-filter: blur(12px);
+      font-family: var(--display);
+      font-size: 9px;
+      line-height: 1.6;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .visual-tag b { color: var(--acid); font-weight: 500; }
+    .scroll-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(243,232,212,.48);
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .scroll-hint::before { width: 48px; height: 1px; content: ""; background: currentColor; }
+    .hero-index {
+      position: absolute;
+      right: 0;
+      bottom: 30px;
+      color: rgba(243,232,212,.46);
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
 
-    <style>
-        /* Используем цвета Telegram темы */
-        :root {
-            --tg-color: var(--tg-theme-button-color, #3b82f6);
-            --tg-text: var(--tg-theme-text-color, #1f2937);
-            --tg-bg: var(--tg-theme-bg-color, #ffffff);
-            --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #f3f4f6);
-        }
+    .ticker { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--acid); }
+    .ticker-track { width: max-content; display: flex; animation: ticker 24s linear infinite; }
+    .ticker span { padding: 17px 28px; font-family: var(--display); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .ticker b { margin-left: 55px; font-size: 16px; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
 
-        body {
-            background-color: var(--tg-bg);
-            color: var(--tg-text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            min-height: 100vh;
-            padding-bottom: env(safe-area-inset-bottom, 20px);
-        }
+    .about { padding: 145px 0 130px; }
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr 2.1fr;
+      align-items: start;
+      gap: 40px;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(38px, 5vw, 70px);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+    }
+    h2 span { color: var(--caramel); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      margin-top: 80px;
+    }
+    .feature {
+      min-height: 315px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, background .3s, color .3s;
+    }
+    .feature:hover { color: var(--cream); background: var(--coffee); transform: translateY(-6px); }
+    .feature-no { font-family: var(--display); font-size: 10px; opacity: .5; }
+    .feature-icon { height: 116px; display: grid; place-items: center; }
+    .feature-icon svg { width: 76px; height: 76px; }
+    .feature h3 { margin: 18px 0 10px; font-family: var(--display); font-size: 15px; font-weight: 500; text-transform: uppercase; }
+    .feature p { margin: 0; opacity: .62; font-size: 13px; line-height: 1.65; }
 
-        /* Анимация появления */
-        .fade-in { animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    .menu-section { padding: 120px 0; color: var(--cream); background: var(--ink); }
+    .menu-top { display: flex; justify-content: space-between; align-items: end; }
+    .menu-top .eyebrow { color: var(--acid); margin-bottom: 22px; }
+    .menu-top h2 { max-width: 720px; }
+    .menu-tabs { display: flex; gap: 8px; }
+    .menu-tab {
+      padding: 12px 18px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 100px;
+      color: rgba(255,255,255,.65);
+      background: transparent;
+      font-size: 12px;
+      cursor: pointer;
+      transition: .25s;
+    }
+    .menu-tab:hover, .menu-tab.active { border-color: var(--acid); color: var(--ink); background: var(--acid); }
+    .product-list { margin-top: 70px; border-top: 1px solid rgba(255,255,255,.15); }
+    .product {
+      display: grid;
+      grid-template-columns: 65px 1fr auto;
+      align-items: center;
+      min-height: 112px;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      cursor: pointer;
+      transition: padding .25s, color .25s;
+    }
+    .product:hover { padding-inline: 16px; color: var(--acid); }
+    .product-no { font-family: var(--display); font-size: 10px; opacity: .4; }
+    .product-info { display: flex; align-items: baseline; gap: 22px; }
+    .product-name { font-family: var(--display); font-size: clamp(20px, 2.5vw, 32px); text-transform: uppercase; }
+    .product-desc { color: rgba(255,255,255,.48); font-size: 12px; }
+    .product-price { display: flex; align-items: center; gap: 18px; font-family: var(--display); font-size: 13px; }
+    .product-price span:last-child {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      transition: transform .25s, background .25s, color .25s;
+    }
+    .product:hover .product-price span:last-child { color: var(--ink); background: var(--acid); transform: rotate(45deg); }
+    .product[hidden] { display: none; }
 
-        /* Скрытие неактивных вкладок */
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+    .lab { padding: 140px 0; background: var(--cream); }
+    .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; }
+    .lab-visual {
+      min-height: 580px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(rgba(24,17,13,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24,17,13,.06) 1px, transparent 1px),
+        #dec4a4;
+      background-size: 40px 40px;
+      overflow: hidden;
+    }
+    .lab-disc {
+      width: 390px;
+      height: 390px;
+      position: relative;
+      display: grid;
+      border: 1px solid rgba(24,17,13,.25);
+      border-radius: 50%;
+      place-items: center;
+      animation: spin 28s linear infinite;
+    }
+    .lab-disc::before, .lab-disc::after {
+      position: absolute;
+      border: 1px dashed rgba(24,17,13,.18);
+      border-radius: 50%;
+      content: "";
+    }
+    .lab-disc::before { inset: 48px; }
+    .lab-disc::after { inset: 98px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bean {
+      width: 125px;
+      height: 92px;
+      position: relative;
+      z-index: 2;
+      border-radius: 62% 38% 56% 44%;
+      background: linear-gradient(135deg, #75472d, #2a1710);
+      box-shadow: -12px 20px 30px rgba(47,27,18,.24);
+      transform: rotate(36deg);
+    }
+    .bean::after {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 51%;
+      width: 18px;
+      border-left: 3px solid #ba7a4e;
+      border-radius: 50%;
+      content: "";
+      transform: rotate(8deg);
+    }
+    .lab-badge {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      width: 160px;
+      padding: 18px;
+      color: var(--cream);
+      background: var(--coffee);
+      font-family: var(--display);
+      font-size: 9px;
+      line-height: 1.7;
+      text-transform: uppercase;
+    }
+    .lab-badge strong { display: block; color: var(--acid); font-size: 22px; }
+    .lab-copy h2 { margin: 22px 0 32px; }
+    .lab-copy > p { max-width: 510px; color: rgba(24,17,13,.62); line-height: 1.8; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 50px; border-top: 1px solid var(--line); }
+    .metric { padding: 25px 12px 0 0; border-right: 1px solid var(--line); }
+    .metric:last-child { padding-left: 20px; border: 0; }
+    .metric strong { display: block; font-family: var(--display); font-size: 25px; font-weight: 500; }
+    .metric span { display: block; margin-top: 8px; font-size: 11px; opacity: .55; }
 
-        /* Стили для кнопок навигации */
-        .nav-btn {
-            transition: all 0.2s;
-            border-bottom: 2px solid transparent;
-        }
-        .nav-btn.active {
-            border-bottom-color: #3b82f6;
-            color: #3b82f6;
-        }
+    .visit { padding: 145px 0 0; background: var(--paper); }
+    .visit-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 65px; }
+    .visit-head p { max-width: 340px; margin: 0; color: rgba(24,17,13,.58); font-size: 14px; line-height: 1.7; }
+    .visit-card {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      min-height: 430px;
+      color: var(--cream);
+      background: var(--coffee);
+    }
+    .map {
+      position: relative;
+      min-height: 430px;
+      background:
+        linear-gradient(27deg, transparent 47%, rgba(232,255,134,.15) 48% 49%, transparent 50%),
+        linear-gradient(145deg, transparent 38%, rgba(243,232,212,.13) 39% 40%, transparent 41%),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        #241610;
+      background-size: 100% 100%, 100% 100%, 58px 58px, 58px 58px;
+      overflow: hidden;
+    }
+    .map::after {
+      position: absolute;
+      top: 46%;
+      left: 51%;
+      width: 18px;
+      height: 18px;
+      border: 7px solid var(--acid);
+      border-radius: 50% 50% 50% 0;
+      content: "";
+      box-shadow: 0 0 0 12px rgba(232,255,134,.12);
+      transform: rotate(-45deg);
+    }
+    .map-code { position: absolute; top: 25px; left: 25px; color: rgba(255,255,255,.45); font-family: var(--display); font-size: 9px; line-height: 1.8; }
+    .contact { display: flex; flex-direction: column; justify-content: space-between; padding: 45px; border-left: 1px solid rgba(255,255,255,.15); }
+    .contact h3 { margin: 12px 0 22px; font-family: var(--display); font-size: 28px; font-weight: 400; line-height: 1.35; text-transform: uppercase; }
+    .contact p { color: rgba(255,255,255,.58); font-size: 13px; line-height: 1.8; }
+    .book-button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 19px 22px;
+      border: 0;
+      background: var(--acid);
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
 
-        /* Карточка подарка */
-        .gift-card {
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .gift-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
+    footer { padding: 100px 0 34px; color: var(--cream); background: var(--ink); }
+    .footer-top { display: flex; justify-content: space-between; align-items: start; padding-bottom: 75px; }
+    .footer-logo { font-family: var(--display); font-size: clamp(52px, 9vw, 126px); line-height: 1; letter-spacing: -.06em; }
+    .footer-logo span { color: var(--acid); }
+    .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 60px; font-size: 13px; }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.4);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
 
-        /* Индикатор прибыли */
-        .profit { color: #10b981; }
-        .loss { color: #ef4444; }
-        .breakeven { color: #6b7280; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      padding: 20px;
+      background: rgba(16,10,8,.75);
+      backdrop-filter: blur(12px);
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: .3s;
+    }
+    .modal.open { opacity: 1; visibility: visible; }
+    .modal-card {
+      width: min(520px, 100%);
+      padding: 38px;
+      background: var(--paper);
+      transform: translateY(20px);
+      transition: transform .3s;
+    }
+    .modal.open .modal-card { transform: none; }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; }
+    .modal h3 { margin: 14px 0 8px; font-family: var(--display); font-size: 24px; text-transform: uppercase; }
+    .modal p { margin: 0 0 24px; color: rgba(24,17,13,.58); font-size: 13px; }
+    .close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .field input, .field select {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+    }
+    .field input:focus, .field select:focus { border-color: var(--caramel); }
+    .submit { margin-top: 20px; }
+    .success { display: none; padding: 45px 0; text-align: center; }
+    .success-mark { width: 64px; height: 64px; display: grid; margin: 0 auto 20px; border-radius: 50%; background: var(--acid); place-items: center; font-size: 26px; }
 
-        /* Спиннер загрузки */
-        .spinner {
-            border: 3px solid #e5e7eb;
-            border-top-color: #3b82f6;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      nav { grid-template-columns: 1fr auto; }
+      .nav-links, .status { display: none; }
+      .menu-toggle { display: block; }
+      .nav-links.open {
+        position: absolute;
+        top: 94px;
+        right: 24px;
+        left: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 12px 22px;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      .nav-links.open a { padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .hero { height: auto; min-height: 900px; }
+      .hero-inner { grid-template-columns: 1fr; padding-top: 170px; align-content: center; }
+      .hero-visual { position: absolute; right: -160px; bottom: -80px; width: 600px; opacity: .55; }
+      .hero-copy { align-self: start; }
+      .section-head { grid-template-columns: 1fr; }
+      .section-head .eyebrow { margin-bottom: 15px; }
+      .about-grid { grid-template-columns: 1fr 1fr; }
+      .feature:last-child { grid-column: span 2; }
+      .menu-top { align-items: start; flex-direction: column; gap: 35px; }
+      .lab-grid { gap: 45px; }
+      .lab-visual { min-height: 480px; }
+      .lab-disc { width: 320px; height: 320px; }
+      .visit-card { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 30px, 1240px); }
+      nav { height: 76px; }
+      .nav-links.open { top: 76px; right: 15px; left: 15px; }
+      .hero { min-height: 790px; }
+      .hero-inner { padding-top: 120px; align-content: start; }
+      h1 { margin-top: 24px; font-size: clamp(43px, 14vw, 65px); line-height: .98; }
+      .hero-bottom { align-items: start; flex-direction: column; gap: 28px; }
+      .hero-text { max-width: 320px; }
+      .round-button { width: 96px; height: 96px; }
+      .hero-visual { right: -270px; bottom: -80px; transform: scale(.82); }
+      .hero-index { display: none; }
+      .about, .lab { padding: 90px 0; }
+      .about-grid { grid-template-columns: 1fr; margin-top: 50px; }
+      .feature, .feature:last-child { min-height: 270px; grid-column: auto; }
+      .menu-section { padding: 90px 0; }
+      .menu-tabs { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+      .menu-tab { white-space: nowrap; }
+      .product { grid-template-columns: 35px 1fr auto; min-height: 130px; }
+      .product-info { align-items: start; flex-direction: column; gap: 8px; }
+      .product-desc { max-width: 180px; }
+      .lab-grid { grid-template-columns: 1fr; }
+      .lab-visual { min-height: 430px; order: 2; }
+      .lab-disc { width: 290px; height: 290px; }
+      .visit { padding-top: 90px; }
+      .visit-head { align-items: start; flex-direction: column; gap: 25px; }
+      .visit-card { grid-template-columns: 1fr; }
+      .map { min-height: 320px; }
+      .contact { min-height: 350px; border: 0; border-top: 1px solid rgba(255,255,255,.15); }
+      .footer-top { flex-direction: column; gap: 55px; }
+      .footer-bottom { align-items: start; flex-direction: column; gap: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .modal-card { padding: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body class="max-w-md mx-auto">
+<body>
+  <header>
+    <nav class="wrap" aria-label="Главная навигация">
+      <a class="logo" href="#top" aria-label="AERØ, на главную">AER<span>Ø</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="#about">Концепция</a>
+        <a href="#menu">Меню</a>
+        <a href="#lab">Обжарка</a>
+        <a href="#visit">Контакты</a>
+      </div>
+      <div class="nav-action">
+        <div class="status"><i></i> Открыто до 23:00</div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
 
-    <!-- ═══════════════════════════════════════════════════
-         ШАПКА ПРИЛОЖЕНИЯ
-    ═══════════════════════════════════════════════════ -->
-    <div class="sticky top-0 bg-white border-b border-gray-100 z-10 shadow-sm">
-        <div class="px-4 py-3 flex items-center gap-3">
-            <span class="text-2xl">🎁</span>
-            <div>
-                <h1 class="font-bold text-gray-900 text-lg leading-tight">Gift Tracker</h1>
-                <p class="text-xs text-gray-400">Трекер инвестиций в подарки</p>
-            </div>
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-grid"></div>
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Кофейная лаборатория · Москва</p>
+          <h1>Точная <em>формула</em> твоего утра</h1>
+          <div class="hero-bottom">
+            <p class="hero-text">Изучаем кофе как науку, готовим как искусство. Своя обжарка, идеальные параметры и пространство, в котором хочется остаться.</p>
+            <button class="round-button open-modal">Забронировать<br>стол <span class="arrow">↗</span></button>
+          </div>
         </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit"><i class="orbit-dot"></i></div>
+          <div class="cup">
+            <div class="cup-handle"></div>
+            <div class="cup-body"><span class="cup-mark">AERØ</span></div>
+            <div class="cup-rim"></div>
+          </div>
+          <div class="visual-tag">Сегодня в эспрессо<br><b>Эфиопия · Гуджи</b><br>Ноты: персик / какао</div>
+        </div>
+        <div class="scroll-hint">Листай, чтобы исследовать</div>
+        <div class="hero-index">55.7558° N / 37.6173° E</div>
+      </div>
+    </section>
 
-        <!-- Навигационные вкладки -->
-        <div class="flex border-b border-gray-100">
-            <button class="nav-btn active flex-1 py-2.5 text-sm font-medium text-gray-600"
-                    onclick="switchTab('add')" id="tab-btn-add">
-                ➕ Добавить
-            </button>
-            <button class="nav-btn flex-1 py-2.5 text-sm font-medium text-gray-600"
-                    onclick="switchTab('list')" id="tab-btn-list">
-                📋 Мои подарки
-            </button>
-            <button class="nav-btn flex-1 py-2.5 text-sm font-medium text-gray-600"
-                    onclick="switchTab('analytics')" id="tab-btn-analytics">
-                📊 Аналитика
-            </button>
-        </div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Свежеобжаренный кофе <b>✦</b></span><span>Альтернативное молоко бесплатно <b>✦</b></span><span>Wi-Fi 900 Mbps <b>✦</b></span><span>Pet-friendly <b>✦</b></span>
+        <span>Свежеобжаренный кофе <b>✦</b></span><span>Альтернативное молоко бесплатно <b>✦</b></span><span>Wi-Fi 900 Mbps <b>✦</b></span><span>Pet-friendly <b>✦</b></span>
+      </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════════
-         ВКЛАДКА 1: ДОБАВИТЬ ПОКУПКУ
-    ═══════════════════════════════════════════════════ -->
-    <div id="tab-add" class="tab-content active fade-in px-4 py-5">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Новая покупка</h2>
-
-        <!-- Форма добавления подарка -->
-        <div class="space-y-4">
-
-            <!-- Название подарка -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                    Название подарка *
-                </label>
-                <input
-                    id="input-gift-name"
-                    type="text"
-                    placeholder="например: Toy Bear #48792"
-                    class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                           bg-gray-50"
-                />
-            </div>
-
-            <!-- Ссылка на подарок -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                    Ссылка на подарок *
-                </label>
-                <input
-                    id="input-gift-link"
-                    type="text"
-                    placeholder="t.me/nft/ToyBear-48792"
-                    class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                           bg-gray-50"
-                />
-                <p class="mt-1 text-xs text-gray-400">
-                    Идентификатор будет извлечён автоматически
-                </p>
-            </div>
-
-            <!-- Дата покупки -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                    Дата покупки *
-                </label>
-                <input
-                    id="input-purchase-date"
-                    type="date"
-                    class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                           bg-gray-50"
-                />
-            </div>
-
-            <!-- Цена покупки -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                    Цена покупки (TON) *
-                </label>
-                <div class="relative">
-                    <input
-                        id="input-purchase-price"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder="0.00"
-                        class="w-full px-3 py-2.5 pr-14 border border-gray-200 rounded-xl text-sm
-                               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                               bg-gray-50"
-                    />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">
-                        TON
-                    </span>
-                </div>
-            </div>
-
-            <!-- Кнопка сохранения -->
-            <button
-                onclick="addPurchase()"
-                id="btn-save"
-                class="w-full py-3 bg-blue-500 text-white font-semibold rounded-xl
-                       hover:bg-blue-600 active:bg-blue-700 transition-colors
-                       flex items-center justify-center gap-2"
-            >
-                💾 Сохранить покупку
-            </button>
-
-            <!-- Сообщение об успехе/ошибке -->
-            <div id="add-message" class="hidden"></div>
+    <section class="about" id="about">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">01 / Манифест</p>
+          <h2>Будущее кофе — <span>тёплое</span></h2>
         </div>
+        <div class="about-grid">
+          <article class="feature reveal">
+            <span class="feature-no">[ 01 ]</span>
+            <div class="feature-icon">
+              <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="23"/><path d="M50 8v17M50 75v17M8 50h17M75 50h17"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg>
+            </div>
+            <h3>Точная экстракция</h3>
+            <p>Контролируем температуру, помол и время до секунды — чтобы каждая чашка звучала чисто.</p>
+          </article>
+          <article class="feature reveal">
+            <span class="feature-no">[ 02 ]</span>
+            <div class="feature-icon">
+              <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M50 12C30 25 20 42 22 59c2 18 14 29 28 29s26-11 28-29C80 42 70 25 50 12Z"/><path d="M49 88c-5-21 1-44 18-58M31 66c10 0 19-4 28-12"/></svg>
+            </div>
+            <h3>Честное зерно</h3>
+            <p>Знаем ферму, лот и путь каждого зерна. Покупаем напрямую и платим выше рыночной цены.</p>
+          </article>
+          <article class="feature reveal">
+            <span class="feature-no">[ 03 ]</span>
+            <div class="feature-icon">
+              <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="15" y="20" width="70" height="60" rx="3"/><path d="M15 42h70M35 42v38M64 42v38M27 31h15M70 31h3"/><circle cx="50" cy="61" r="8"/></svg>
+            </div>
+            <h3>Пространство 2.0</h3>
+            <p>Тихие столы, быстрый интернет, мягкий свет и розетки там, где они действительно нужны.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="wrap">
+        <div class="menu-top reveal">
+          <div>
+            <p class="eyebrow">02 / Напитки</p>
+            <h2>Выбери свой <span>режим</span></h2>
+          </div>
+          <div class="menu-tabs" role="tablist" aria-label="Категории меню">
+            <button class="menu-tab active" data-filter="all" role="tab">Всё</button>
+            <button class="menu-tab" data-filter="coffee" role="tab">Кофе</button>
+            <button class="menu-tab" data-filter="signature" role="tab">Авторское</button>
+            <button class="menu-tab" data-filter="other" role="tab">Не кофе</button>
+          </div>
+        </div>
+        <div class="product-list reveal">
+          <article class="product" data-category="coffee">
+            <span class="product-no">01</span>
+            <div class="product-info"><span class="product-name">Flat White</span><span class="product-desc">двойной эспрессо / молоко</span></div>
+            <div class="product-price"><span>350 ₽</span><span>↗</span></div>
+          </article>
+          <article class="product" data-category="signature">
+            <span class="product-no">02</span>
+            <div class="product-info"><span class="product-name">Solar RAF</span><span class="product-desc">тонка / солёная карамель / крем</span></div>
+            <div class="product-price"><span>490 ₽</span><span>↗</span></div>
+          </article>
+          <article class="product" data-category="coffee">
+            <span class="product-no">03</span>
+            <div class="product-info"><span class="product-name">V60 Orbit</span><span class="product-desc">зерно на выбор / 300 мл</span></div>
+            <div class="product-price"><span>420 ₽</span><span>↗</span></div>
+          </article>
+          <article class="product" data-category="signature">
+            <span class="product-no">04</span>
+            <div class="product-info"><span class="product-name">Cloud Brew</span><span class="product-desc">колд-брю / кокос / юдзу</span></div>
+            <div class="product-price"><span>460 ₽</span><span>↗</span></div>
+          </article>
+          <article class="product" data-category="other">
+            <span class="product-no">05</span>
+            <div class="product-info"><span class="product-name">Matcha Core</span><span class="product-desc">матча / фисташка / овёс</span></div>
+            <div class="product-price"><span>450 ₽</span><span>↗</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab" id="lab">
+      <div class="wrap lab-grid">
+        <div class="lab-visual reveal" aria-hidden="true">
+          <div class="lab-disc"><div class="bean"></div></div>
+          <div class="lab-badge"><strong>08:42</strong>обжарено сегодня утром</div>
+        </div>
+        <div class="lab-copy reveal">
+          <p class="eyebrow">03 / Roast lab</p>
+          <h2>Раскрываем <span>характер</span> зерна</h2>
+          <p>Обжариваем малыми партиями прямо в кофейне. Алгоритм следит за профилем, а ростер принимает финальное решение на вкус — технология помогает человеку, а не заменяет его.</p>
+          <div class="metrics">
+            <div class="metric"><strong>12</strong><span>регионов в ротации</span></div>
+            <div class="metric"><strong>48h</strong><span>от ростера до чашки</span></div>
+            <div class="metric"><strong>86+</strong><span>оценка Q-grader</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit" id="visit">
+      <div class="wrap">
+        <div class="visit-head reveal">
+          <h2>Встретимся <span>офлайн</span></h2>
+          <p>Приходи за кофе, работой или разговором. Для встреч от четырёх человек лучше забронировать большой стол.</p>
+        </div>
+        <div class="visit-card reveal">
+          <div class="map" aria-label="Схематичная карта расположения кофейни">
+            <span class="map-code">AERØ POINT 01<br>55.7558° N<br>37.6173° E</span>
+          </div>
+          <div class="contact">
+            <div>
+              <p class="eyebrow">Точка 01</p>
+              <h3>Москва,<br>Хлебозавод,<br>Новодмитровская 1</h3>
+              <p>Пн–Пт · 08:00–23:00<br>Сб–Вс · 09:00–23:00</p>
+            </div>
+            <button class="book-button open-modal">Забронировать стол <span class="arrow">→</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-logo">AER<span>Ø</span></div>
+        <div class="footer-links">
+          <a href="#about">Концепция</a><a href="#">Telegram</a>
+          <a href="#menu">Меню</a><a href="#">VK</a>
+          <a href="#lab">Обжарка</a><a href="mailto:hello@aero.coffee">Email</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 AERØ Coffee Lab</span>
+        <span>Кофе · Технологии · Люди</span>
+        <a href="#top">Наверх ↑</a>
+      </div>
     </div>
+  </footer>
 
-    <!-- ═══════════════════════════════════════════════════
-         ВКЛАДКА 2: МОИ ПОДАРКИ
-    ═══════════════════════════════════════════════════ -->
-    <div id="tab-list" class="tab-content fade-in px-4 py-5">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-semibold text-gray-800">Мои подарки</h2>
-            <button
-                onclick="loadPurchases()"
-                class="text-blue-500 text-sm font-medium hover:text-blue-600"
-            >
-                🔄 Обновить
-            </button>
+  <div class="modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Бронирование</p>
+          <h3 id="modalTitle">Твой стол ждёт</h3>
         </div>
-
-        <!-- Список загружается сюда -->
-        <div id="purchases-list">
-            <div class="flex justify-center py-8">
-                <div class="spinner"></div>
-            </div>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <p>Оставь детали — мы подтвердим бронь сообщением.</p>
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div class="field full"><label for="name">Имя</label><input id="name" name="name" placeholder="Как к вам обращаться?" required></div>
+          <div class="field"><label for="date">Дата</label><input id="date" name="date" type="date" required></div>
+          <div class="field"><label for="time">Время</label><select id="time" name="time" required><option value="">Выбрать</option><option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option><option>18:00</option><option>20:00</option></select></div>
+          <div class="field full"><label for="phone">Телефон</label><input id="phone" name="phone" type="tel" placeholder="+7 999 000-00-00" required></div>
         </div>
+        <button class="book-button submit" type="submit">Подтвердить бронь <span class="arrow">→</span></button>
+      </form>
+      <div class="success" id="success">
+        <div class="success-mark">✓</div>
+        <h3>Готово!</h3>
+        <p>Мы свяжемся с тобой для подтверждения.</p>
+      </div>
     </div>
+  </div>
 
-    <!-- ═══════════════════════════════════════════════════
-         ВКЛАДКА 3: АНАЛИТИКА ПОДАРКА
-    ═══════════════════════════════════════════════════ -->
-    <div id="tab-analytics" class="tab-content fade-in px-4 py-5">
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', open);
+      menuToggle.textContent = open ? '×' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.textContent = '☰';
+    }));
 
-        <!-- Заглушка когда подарок не выбран -->
-        <div id="analytics-empty" class="text-center py-12">
-            <div class="text-5xl mb-3">📊</div>
-            <p class="text-gray-500 text-sm">
-                Выберите подарок во вкладке<br>
-                «Мои подарки» → «Аналитика»
-            </p>
-        </div>
-
-        <!-- Контент аналитики (скрыт по умолчанию) -->
-        <div id="analytics-content" class="hidden space-y-5">
-
-            <!-- Заголовок -->
-            <div class="flex items-center gap-3">
-                <button onclick="switchTab('list')" class="text-blue-500 text-sm">← Назад</button>
-                <h2 id="analytics-title" class="text-lg font-semibold text-gray-800 truncate"></h2>
-            </div>
-
-            <!-- Карточка: информация о покупке -->
-            <div class="bg-gray-50 rounded-2xl p-4">
-                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">
-                    Ваша покупка
-                </h3>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <p class="text-xs text-gray-400">Цена покупки</p>
-                        <p id="an-purchase-price" class="font-bold text-gray-800 text-lg">—</p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400">Дата</p>
-                        <p id="an-purchase-date" class="font-medium text-gray-700">—</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Карточка: прибыль/убыток -->
-            <div class="bg-gray-50 rounded-2xl p-4">
-                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">
-                    Прибыль / Убыток
-                </h3>
-                <div class="grid grid-cols-3 gap-3 mb-3">
-                    <div class="text-center">
-                        <p class="text-xs text-gray-400">Ср. рынок</p>
-                        <p id="an-avg-price" class="font-bold text-gray-800">—</p>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-xs text-gray-400">Мин.</p>
-                        <p id="an-min-price" class="font-medium text-gray-700">—</p>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-xs text-gray-400">Макс.</p>
-                        <p id="an-max-price" class="font-medium text-gray-700">—</p>
-                    </div>
-                </div>
-                <!-- Блок прибыли/убытка -->
-                <div id="an-profit-block" class="rounded-xl p-3 text-center">
-                    <p class="text-sm font-medium text-gray-500">Загрузка...</p>
-                </div>
-            </div>
-
-            <!-- Таблица: цены на маркетах -->
-            <div class="bg-gray-50 rounded-2xl p-4">
-                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">
-                    Текущие цены на маркетах
-                </h3>
-                <div class="space-y-2" id="markets-table">
-                    <!-- Заполняется через JS -->
-                </div>
-
-                <!-- Кнопка обновления цен -->
-                <button
-                    onclick="refreshPrices()"
-                    id="btn-refresh-prices"
-                    class="mt-3 w-full py-2 text-sm text-blue-500 border border-blue-200
-                           rounded-xl hover:bg-blue-50 transition-colors font-medium"
-                >
-                    🔄 Обновить цены с маркетов
-                </button>
-            </div>
-
-            <!-- График: история цен -->
-            <div class="bg-gray-50 rounded-2xl p-4">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                        История цен (7 дней)
-                    </h3>
-                    <!-- Переключатель маркета для графика -->
-                    <select
-                        id="chart-market-select"
-                        onchange="updateChart()"
-                        class="text-xs bg-white border border-gray-200 rounded-lg px-2 py-1"
-                    >
-                        <option value="portal">Portal</option>
-                        <option value="mrkt">Mrkt</option>
-                        <option value="getgems">Getgems</option>
-                        <option value="tonnel">Tonnel</option>
-                    </select>
-                </div>
-                <div class="relative h-48">
-                    <canvas id="price-chart"></canvas>
-                    <div id="chart-no-data" class="absolute inset-0 flex items-center justify-center
-                                                    text-gray-400 text-sm hidden">
-                        Нет данных для графика
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════
-         JAVASCRIPT
-    ═══════════════════════════════════════════════════ -->
-    <script>
-        // ─── Константы ────────────────────────────────────────────────────────
-
-        // Базовый URL API бэкенда
-        // В разработке — localhost, в продакшене — ваш домен
-        const API_BASE = window.location.origin;
-
-        // Глобальное состояние приложения
-        const state = {
-            currentGiftIdentifier: null,  // Идентификатор выбранного подарка
-            priceChart: null,             // Экземпляр Chart.js
-            analyticsData: null,          // Данные аналитики
-            userId: 0,                    // Telegram User ID
-        };
-
-        // ─── Инициализация ────────────────────────────────────────────────────
-
-        /**
-         * Инициализация Telegram Web App.
-         * Вызывается автоматически при загрузке страницы.
-         */
-        function initTelegramApp() {
-            if (window.Telegram?.WebApp) {
-                const tg = window.Telegram.WebApp;
-
-                // Сообщаем Telegram что приложение готово
-                tg.ready();
-
-                // Разворачиваем на весь экран
-                tg.expand();
-
-                // Получаем ID пользователя из данных инициализации
-                if (tg.initDataUnsafe?.user?.id) {
-                    state.userId = tg.initDataUnsafe.user.id;
-                }
-
-                console.log('[TG] Initialized, user ID:', state.userId);
-            } else {
-                // Режим разработки вне Telegram
-                console.warn('[TG] Running outside Telegram — using test mode');
-                state.userId = 0;
-            }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
         }
-
-        // ─── Навигация ────────────────────────────────────────────────────────
-
-        /**
-         * Переключает активную вкладку.
-         * @param {string} tabName - 'add' | 'list' | 'analytics'
-         */
-        function switchTab(tabName) {
-            // Скрываем все вкладки
-            document.querySelectorAll('.tab-content').forEach(el => {
-                el.classList.remove('active');
-            });
-
-            // Снимаем active со всех кнопок
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-
-            // Показываем нужную вкладку
-            document.getElementById(`tab-${tabName}`).classList.add('active');
-            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
-
-            // При переходе на список — загружаем покупки
-            if (tabName === 'list') {
-                loadPurchases();
-            }
-        }
-
-        // ─── Вкладка 1: Добавление покупки ───────────────────────────────────
-
-        /**
-         * Устанавливает сегодняшнюю дату как дефолтную для datepicker.
-         */
-        function setDefaultDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('input-purchase-date').value = today;
-        }
-
-        /**
-         * Показывает сообщение об успехе или ошибке.
-         * @param {string} text - Текст сообщения
-         * @param {boolean} isError - true для ошибки, false для успеха
-         */
-        function showMessage(text, isError = false) {
-            const el = document.getElementById('add-message');
-            el.className = `mt-2 p-3 rounded-xl text-sm text-center ${
-                isError
-                    ? 'bg-red-50 text-red-600 border border-red-200'
-                    : 'bg-green-50 text-green-700 border border-green-200'
-            }`;
-            el.textContent = text;
-            el.classList.remove('hidden');
-
-            // Автоматически скрываем через 3 секунды
-            setTimeout(() => el.classList.add('hidden'), 4000);
-        }
-
-        /**
-         * Отправляет данные новой покупки на бэкенд.
-         * Выполняет POST /api/add_purchase
-         */
-        async function addPurchase() {
-            // Получаем значения полей
-            const giftName = document.getElementById('input-gift-name').value.trim();
-            const giftLink = document.getElementById('input-gift-link').value.trim();
-            const purchaseDate = document.getElementById('input-purchase-date').value;
-            const purchasePrice = parseFloat(document.getElementById('input-purchase-price').value);
-
-            // Валидация
-            if (!giftName) return showMessage('Введите название подарка', true);
-            if (!giftLink) return showMessage('Введите ссылку на подарок', true);
-            if (!purchaseDate) return showMessage('Выберите дату покупки', true);
-            if (!purchasePrice || purchasePrice <= 0) return showMessage('Введите корректную цену', true);
-
-            // Блокируем кнопку на время запроса
-            const btn = document.getElementById('btn-save');
-            btn.disabled = true;
-            btn.innerHTML = '<div class="spinner"></div> Сохранение...';
-
-            try {
-                // Отправляем POST-запрос к API
-                const response = await fetch(`${API_BASE}/api/add_purchase`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        gift_name: giftName,
-                        gift_link: giftLink,
-                        purchase_date: purchaseDate,
-                        purchase_price: purchasePrice,
-                        user_id: state.userId,
-                    }),
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    showMessage('✅ Покупка успешно сохранена!');
-                    // Очищаем форму
-                    document.getElementById('input-gift-name').value = '';
-                    document.getElementById('input-gift-link').value = '';
-                    document.getElementById('input-purchase-price').value = '';
-                    setDefaultDate();
-                } else {
-                    showMessage(`❌ Ошибка: ${data.detail || 'Неизвестная ошибка'}`, true);
-                }
-            } catch (error) {
-                console.error('Add purchase error:', error);
-                showMessage('❌ Не удалось подключиться к серверу', true);
-            } finally {
-                // Восстанавливаем кнопку
-                btn.disabled = false;
-                btn.innerHTML = '💾 Сохранить покупку';
-            }
-        }
-
-        // ─── Вкладка 2: Список покупок ────────────────────────────────────────
-
-        /**
-         * Загружает список покупок с бэкенда.
-         * Выполняет GET /api/get_purchases
-         */
-        async function loadPurchases() {
-            const listEl = document.getElementById('purchases-list');
-
-            // Показываем спиннер
-            listEl.innerHTML = `
-                <div class="flex justify-center py-8">
-                    <div class="spinner"></div>
-                </div>`;
-
-            try {
-                const response = await fetch(
-                    `${API_BASE}/api/get_purchases?user_id=${state.userId}`
-                );
-                const data = await response.json();
-
-                if (!response.ok) throw new Error(data.detail);
-
-                if (data.purchases.length === 0) {
-                    // Список пуст
-                    listEl.innerHTML = `
-                        <div class="text-center py-12">
-                            <div class="text-4xl mb-3">🎁</div>
-                            <p class="text-gray-500 text-sm">Пока нет покупок</p>
-                            <button onclick="switchTab('add')"
-                                    class="mt-3 text-blue-500 text-sm font-medium">
-                                + Добавить первый подарок
-                            </button>
-                        </div>`;
-                    return;
-                }
-
-                // Рендерим карточки подарков
-                listEl.innerHTML = data.purchases.map(p => renderGiftCard(p)).join('');
-
-            } catch (error) {
-                console.error('Load purchases error:', error);
-                listEl.innerHTML = `
-                    <div class="text-center py-8 text-red-400">
-                        ❌ Не удалось загрузить список
-                    </div>`;
-            }
-        }
-
-        /**
-         * Генерирует HTML-карточку для одной покупки.
-         * @param {Object} purchase - Объект покупки из API
-         * @returns {string} HTML-строка
-         */
-        function renderGiftCard(purchase) {
-            const date = new Date(purchase.purchase_date).toLocaleDateString('ru-RU');
-
-            return `
-                <div class="gift-card bg-white border border-gray-100 rounded-2xl p-4 mb-3 shadow-sm">
-                    <div class="flex justify-between items-start">
-                        <div class="flex-1 min-w-0">
-                            <p class="font-semibold text-gray-800 truncate">${escapeHtml(purchase.gift_name)}</p>
-                            <p class="text-xs text-gray-400 mt-0.5">
-                                🏷️ ${escapeHtml(purchase.gift_identifier)}
-                            </p>
-                        </div>
-                        <div class="text-right ml-3 flex-shrink-0">
-                            <p class="font-bold text-gray-800">${purchase.purchase_price} TON</p>
-                            <p class="text-xs text-gray-400">${date}</p>
-                        </div>
-                    </div>
-                    <div class="mt-3 flex gap-2">
-                        <button
-                            onclick="openAnalytics('${escapeHtml(purchase.gift_identifier)}', '${escapeHtml(purchase.gift_name)}')"
-                            class="flex-1 py-2 bg-blue-50 text-blue-600 rounded-xl text-sm font-medium
-                                   hover:bg-blue-100 transition-colors"
-                        >
-                            📊 Аналитика
-                        </button>
-                        <button
-                            onclick="deletePurchase(${purchase.id})"
-                            class="px-3 py-2 text-red-400 hover:bg-red-50 rounded-xl transition-colors text-sm"
-                        >
-                            🗑️
-                        </button>
-                    </div>
-                </div>`;
-        }
-
-        /**
-         * Удаляет покупку по ID.
-         * @param {number} purchaseId
-         */
-        async function deletePurchase(purchaseId) {
-            if (!confirm('Удалить эту покупку?')) return;
-
-            try {
-                const response = await fetch(`${API_BASE}/api/delete_purchase/${purchaseId}`, {
-                    method: 'DELETE',
-                });
-
-                if (response.ok) {
-                    loadPurchases(); // Обновляем список
-                } else {
-                    alert('Не удалось удалить покупку');
-                }
-            } catch (error) {
-                console.error('Delete error:', error);
-            }
-        }
-
-        // ─── Вкладка 3: Аналитика ─────────────────────────────────────────────
-
-        /**
-         * Открывает вкладку аналитики для конкретного подарка.
-         * @param {string} identifier - Идентификатор подарка
-         * @param {string} name - Название подарка
-         */
-        async function openAnalytics(identifier, name) {
-            state.currentGiftIdentifier = identifier;
-
-            // Переключаемся на вкладку аналитики
-            switchTab('analytics');
-
-            // Скрываем заглушку, показываем контент
-            document.getElementById('analytics-empty').classList.add('hidden');
-            document.getElementById('analytics-content').classList.remove('hidden');
-
-            // Устанавливаем заголовок
-            document.getElementById('analytics-title').textContent = name;
-
-            // Загружаем данные аналитики
-            await loadAnalytics(identifier, false);
-        }
-
-        /**
-         * Загружает данные аналитики с бэкенда.
-         * Выполняет GET /api/get_analytics/{gift_identifier}
-         * @param {string} identifier - Идентификатор подарка
-         * @param {boolean} refresh - Если true, обновляет цены с маркетов
-         */
-        async function loadAnalytics(identifier, refresh = false) {
-            // Показываем индикатор загрузки
-            document.getElementById('an-profit-block').innerHTML =
-                '<div class="flex justify-center"><div class="spinner"></div></div>';
-
-            try {
-                const url = `${API_BASE}/api/get_analytics/${encodeURIComponent(identifier)}?refresh=${refresh}`;
-                const response = await fetch(url);
-                const data = await response.json();
-
-                if (!response.ok) throw new Error(data.detail);
-
-                state.analyticsData = data;
-
-                // Обновляем UI
-                renderAnalytics(data);
-
-            } catch (error) {
-                console.error('Analytics error:', error);
-                document.getElementById('an-profit-block').innerHTML =
-                    '<p class="text-red-400 text-sm">❌ Ошибка загрузки данных</p>';
-            }
-        }
-
-        /**
-         * Обновляет цены с маркетов (кнопка "Обновить").
-         */
-        async function refreshPrices() {
-            if (!state.currentGiftIdentifier) return;
-
-            const btn = document.getElementById('btn-refresh-prices');
-            btn.disabled = true;
-            btn.textContent = '⏳ Запрашиваем цены...';
-
-            await loadAnalytics(state.currentGiftIdentifier, true);
-
-            btn.disabled = false;
-            btn.textContent = '🔄 Обновить цены с маркетов';
-        }
-
-        /**
-         * Заполняет вкладку аналитики данными.
-         * @param {Object} data - Ответ от /api/get_analytics
-         */
-        function renderAnalytics(data) {
-            const { purchase, current_prices, analytics, price_history } = data;
-
-            // Информация о покупке
-            const purchaseDate = new Date(purchase.purchase_date).toLocaleDateString('ru-RU');
-            document.getElementById('an-purchase-price').textContent = `${purchase.purchase_price} TON`;
-            document.getElementById('an-purchase-date').textContent = purchaseDate;
-
-            // Прибыль/убыток
-            const profitBlock = document.getElementById('an-profit-block');
-            if (analytics.status === 'no_data') {
-                profitBlock.innerHTML = '<p class="text-gray-400 text-sm">Нет рыночных данных</p>';
-                profitBlock.className = 'rounded-xl p-3 text-center bg-gray-100';
-            } else {
-                const isProfit = analytics.status === 'profit';
-                const isLoss = analytics.status === 'loss';
-                const sign = isProfit ? '+' : '';
-                const colorClass = isProfit ? 'bg-green-50' : (isLoss ? 'bg-red-50' : 'bg-gray-100');
-                const textColorClass = isProfit ? 'text-green-600' : (isLoss ? 'text-red-500' : 'text-gray-500');
-
-                profitBlock.className = `rounded-xl p-3 text-center ${colorClass}`;
-                profitBlock.innerHTML = `
-                    <p class="text-2xl font-bold ${textColorClass}">
-                        ${sign}${analytics.profit_loss_avg} TON
-                    </p>
-                    <p class="text-sm ${textColorClass}">
-                        ${sign}${analytics.profit_loss_pct_avg}% к цене покупки
-                    </p>`;
-            }
-
-            // Цены по маркетам
-            document.getElementById('an-avg-price').textContent =
-                analytics.avg_market_price ? `${analytics.avg_market_price} TON` : '—';
-            document.getElementById('an-min-price').textContent =
-                analytics.min_market_price ? `${analytics.min_market_price} TON` : '—';
-            document.getElementById('an-max-price').textContent =
-                analytics.max_market_price ? `${analytics.max_market_price} TON` : '—';
-
-            // Таблица с ценами на маркетах
-            const markets = [
-                { key: 'portal', name: 'Portal', emoji: '🔵' },
-                { key: 'mrkt', name: 'Mrkt', emoji: '🟣' },
-                { key: 'getgems', name: 'Getgems', emoji: '💎' },
-                { key: 'tonnel', name: 'Tonnel', emoji: '🌀' },
-            ];
-
-            const marketsHtml = markets.map(m => {
-                const price = current_prices[m.key];
-                const priceText = price !== null && price !== undefined
-                    ? `<span class="font-semibold text-gray-800">${price} TON</span>`
-                    : '<span class="text-gray-400 text-sm">нет данных</span>';
-
-                return `
-                    <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
-                        <span class="text-sm text-gray-600">${m.emoji} ${m.name}</span>
-                        ${priceText}
-                    </div>`;
-            }).join('');
-
-            document.getElementById('markets-table').innerHTML = marketsHtml;
-
-            // Обновляем график
-            updateChart();
-        }
-
-        /**
-         * Обновляет или создаёт график цен.
-         * Используем данные уже загруженной аналитики.
-         */
-        function updateChart() {
-            if (!state.analyticsData) return;
-
-            const selectedMarket = document.getElementById('chart-market-select').value;
-            const history = state.analyticsData.price_history[selectedMarket] || [];
-
-            const noDataEl = document.getElementById('chart-no-data');
-            const canvas = document.getElementById('price-chart');
-
-            if (history.length === 0) {
-                // Нет данных для графика
-                canvas.style.display = 'none';
-                noDataEl.classList.remove('hidden');
-                return;
-            }
-
-            canvas.style.display = 'block';
-            noDataEl.classList.add('hidden');
-
-            // Подготавливаем данные
-            const labels = history.map(h => {
-                const d = new Date(h.timestamp);
-                return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
-            });
-            const prices = history.map(h => h.price);
-
-            // Если график уже есть — уничтожаем
-            if (state.priceChart) {
-                state.priceChart.destroy();
-            }
-
-            // Создаём новый график
-            const ctx = canvas.getContext('2d');
-            state.priceChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: `${selectedMarket} (TON)`,
-                        data: prices,
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.08)',
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 3,
-                        pointBackgroundColor: '#3b82f6',
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { size: 10 } },
-                        },
-                        y: {
-                            grid: { color: 'rgba(0,0,0,0.05)' },
-                            ticks: {
-                                font: { size: 10 },
-                                callback: v => `${v} T`,
-                            },
-                        }
-                    }
-                }
-            });
-        }
-
-        // ─── Утилиты ──────────────────────────────────────────────────────────
-
-        /**
-         * Экранирует HTML-символы для предотвращения XSS.
-         * @param {string} str
-         * @returns {string}
-         */
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.appendChild(document.createTextNode(str));
-            return div.innerHTML;
-        }
-
-        // ─── Инициализация при загрузке ───────────────────────────────────────
-        document.addEventListener('DOMContentLoaded', () => {
-            initTelegramApp();
-            setDefaultDate();
-
-            // Автоматически загружаем список при старте
-            // Можно убрать если хотите показывать вкладку "Добавить" первой
-            // loadPurchases();
+      });
+    }, { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.querySelectorAll('.menu-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.menu-tab').forEach(item => item.classList.remove('active'));
+        tab.classList.add('active');
+        const filter = tab.dataset.filter;
+        document.querySelectorAll('.product').forEach(product => {
+          product.hidden = filter !== 'all' && product.dataset.category !== filter;
         });
-    </script>
+      });
+    });
+
+    const modal = document.getElementById('bookingModal');
+    const form = document.getElementById('bookingForm');
+    const success = document.getElementById('success');
+    const dateInput = document.getElementById('date');
+    dateInput.min = new Date().toISOString().split('T')[0];
+
+    const openModal = () => {
+      form.style.display = 'block';
+      success.style.display = 'none';
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('name').focus(), 300);
+    };
+    const closeModal = () => {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+    document.querySelectorAll('.open-modal').forEach(button => button.addEventListener('click', openModal));
+    document.querySelector('.close').addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      form.style.display = 'none';
+      success.style.display = 'block';
+      form.reset();
+    });
+  </script>
 </body>
 </html>
